@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chris Scotti | Projects</title>
+  <meta name="description" content="Projects by Chris Scotti, Bates College: History and Digital and Computational Studies.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="bar">
+    <div class="wrap">
+      <a class="home" href="index.html"><strong>Chris Scotti</strong></a>
+      <nav aria-label="Site">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="https://github.com/cscotti-Navy">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <div class="intro">
+        <h1>Computation created in a background of history.</h1>
+        <p class="text">Every method I write code for was invented by someone, for some reason, at some point in time. Each project below pairs the work I built with the moment its idea first appeared.</p>
+        <p class="who">Chris Scotti, Bates College, Class of 2027. History and Digital and Computational Studies.</p>
+      </div>
+
+      <section id="projects">
+        <h2>Projects</h2>
+        <p class="text">Newest first. Each one opens to its own page with the full write-up and code.</p>
+
+        <ol class="timeline">
+
+          <!-- ============================================================
+               TO ADD A PROJECT: copy everything from <li class="entry"> to </li>,
+               paste it at the TOP of this list (newest first), and fill it in.
+               ============================================================ -->
+
+          <li class="entry">
+            <div class="when">
+              <span class="built">Fall 2026</span>
+              <span class="origin">Ideas from the 1960s and 1975</span>
+            </div>
+            <div class="body">
+              <h3><a href="dynamic-landscapes.html">Dynamic landscapes</a></h3>
+              <p class="course">DCS 340, Evolutionary Computation</p>
+              <p>Experiments on what happens to a genetic algorithm and an evolution strategy when the peak they are searching for starts to move, plus an in-class activity built from them.</p>
+              <p class="note">Evolution strategies came out of 1960s Berlin, where Ingo Rechenberg and Hans-Paul Schwefel used them to shape objects in a wind tunnel. John Holland introduced genetic algorithms in 1975.</p>
+            </div>
+            <a class="thumb" href="dynamic-landscapes.html" tabindex="-1" aria-hidden="true">
+              <img src="dl_1_shifting_landscape.png" alt="">
+            </a>
+          </li>
+
+          <li class="entry">
+            <div class="when">
+              <span class="built">Spring 2026</span>
+              <span class="origin">Ideas from 1817 and 1847</span>
+            </div>
+            <div class="body">
+              <h3><a href="optimization.html">Finding the highest or lowest point of a function</a></h3>
+              <p class="course">DCS 340, Classical Optimization</p>
+              <p>Bisection and gradient descent written from scratch in Python, with graphs showing how each method closes in on a peak or a minimum in one, two and three variables.</p>
+              <p class="note">Bisection rests on Bernard Bolzano's 1817 proof that a continuous function has to cross every value between its endpoints. Augustin-Louis Cauchy described gradient descent in 1847 to solve systems of astronomical equations.</p>
+            </div>
+            <a class="thumb" href="optimization.html" tabindex="-1" aria-hidden="true">
+              <img src="gd_2_two_variables_contour.png" alt="">
+            </a>
+          </li>
+
+        </ol>
+      </section>
+
+      <section id="about">
+        <h2>About</h2>
+        <p class="text">I'm a double major in History and Digital and Computational Studies at Bates College. I'm interested in where computational methods came from as much as how they work, and I try to write each tool myself before reaching for a library.</p>
+        <p class="text">The source for everything on this site is on <a href="https://github.com/cscotti-Navy/myPorfolio-">GitHub</a>.</p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">Built with plain HTML and hosted on GitHub Pages.</div>
+  </footer>
+
+</body>
+</html>
