@@ -1,0 +1,106 @@
+:root {
+  color-scheme: light;
+  --paper: #F6F7F9;
+  --ink: #1E2A36;
+  --garnet: #8A1F33;
+  --steel: #5A6875;
+  --rule: #D8DDE3;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+a { color: var(--garnet); text-underline-offset: 0.2em; }
+a:focus-visible { outline: 3px solid var(--garnet); outline-offset: 3px; }
+img { max-width: 100%; }
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+.text { max-width: 38rem; }
+
+/* Top bar */
+header.bar { padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
+header.bar .wrap { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; }
+header.bar .home { color: var(--ink); text-decoration: none; }
+header.bar strong { font-weight: 600; }
+header.bar nav { font-family: var(--sans); font-size: 0.95rem; display: flex; gap: 1.25rem; flex-wrap: wrap; }
+
+h1 {
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0 0 1.25rem;
+  max-width: 20ch;
+}
+h2 { font-weight: 600; font-size: 1.7rem; line-height: 1.25; margin: 0 0 1rem; }
+h3 { font-weight: 600; font-size: 1.25rem; line-height: 1.3; margin: 2.5rem 0 0.5rem; }
+
+/* Hub intro */
+.intro { padding: 4rem 0 3rem; }
+.intro p { margin: 0 0 1rem; }
+.who { font-family: var(--sans); font-size: 1rem; color: var(--steel); }
+
+section { border-top: 1px solid var(--rule); padding: 3rem 0; }
+section p { margin: 0 0 1rem; }
+
+/* Timeline of projects */
+.timeline { list-style: none; margin: 2.5rem 0 0; padding: 0; }
+.entry {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem 2rem;
+  padding: 0 0 2.5rem 1.5rem;
+  border-left: 2px solid var(--rule);
+  position: relative;
+}
+.entry::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 0.45rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--garnet);
+}
+.entry:last-child { padding-bottom: 0.5rem; }
+@media (min-width: 56rem) {
+  .entry { grid-template-columns: 9rem minmax(0, 1fr) 16rem; }
+}
+.when { font-family: var(--sans); display: flex; flex-direction: column; gap: 0.2rem; }
+.when .built { font-weight: 600; font-size: 1rem; }
+.when .origin { font-size: 0.875rem; color: var(--steel); }
+.entry h3 { margin: 0 0 0.25rem; }
+.entry h3 a { color: var(--ink); text-decoration-color: var(--rule); }
+.entry h3 a:hover { text-decoration-color: var(--garnet); }
+.course { font-family: var(--sans); font-size: 0.95rem; color: var(--steel); margin-bottom: 0.75rem !important; }
+.note { border-left: 3px solid var(--garnet); padding-left: 1rem; font-size: 1.05rem; color: var(--steel); max-width: 38rem; }
+.body p { max-width: 38rem; }
+.thumb img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); }
+
+/* Project pages */
+.back { font-family: var(--sans); font-size: 0.95rem; display: inline-block; margin-top: 2.5rem; }
+.hero { display: grid; grid-template-columns: 1fr; gap: 2.5rem; padding: 1.5rem 0 3.5rem; align-items: center; }
+@media (min-width: 60rem) { .hero { grid-template-columns: 5fr 6fr; } }
+.hero p { margin: 0 0 1rem; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); }
+figcaption { font-family: var(--sans); font-size: 0.9rem; line-height: 1.5; color: var(--steel); margin-top: 0.6rem; max-width: 38rem; }
+.pair { display: grid; grid-template-columns: 1fr; gap: 1.75rem; margin-top: 1.5rem; }
+@media (min-width: 52rem) { .pair { grid-template-columns: 1fr 1fr; } }
+.single { margin-top: 1.5rem; max-width: 34rem; }
+.callout { border-left: 3px solid var(--garnet); padding: 0.25rem 0 0.25rem 1.25rem; margin: 1.75rem 0; max-width: 38rem; }
+.callout p { margin: 0; color: var(--steel); }
+
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+ul.files { padding-left: 1.2rem; margin: 0 0 1rem; }
+ul.files li { margin-bottom: 0.35rem; }
+
+footer { border-top: 1px solid var(--rule); padding: 2rem 0 3rem; font-family: var(--sans); font-size: 0.9rem; color: var(--steel); }
