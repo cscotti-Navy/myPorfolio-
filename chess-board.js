@@ -1,11 +1,9 @@
-/* 3D chess board for Chapter III.
-   Replays the games in chess-games.js. Drag the board to turn it.
-   Uses three.js, loaded from a CDN the first time the board is shown. */
+/* 3D chess board used by chess.html.
+   Board3D draws a game and moves its pieces; the page around it supplies the controls.
+   Uses three.js, loaded from a CDN the first time a board is made. */
 (function () {
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NAMES = { k: 'King', r: 'Rook', b: 'Bishop', n: 'Knight' };
-  const FIG = { K: '♔', R: '♖', B: '♗', N: '♘' };
 
   /* ---------- game data: positions after every move ---------- */
   function sq(name) { return (name.charCodeAt(0) - 97) + 8 * (name.charCodeAt(1) - 49); }
@@ -98,219 +96,142 @@
   const BOARD_SIZE = 9; // 8 squares plus the border
   const pos3 = (s) => ({ x: (s % 8) - 3.5, z: 3.5 - Math.floor(s / 8) });
 
-  /* ---------- the viewer ---------- */
-  function Viewer(root) {
-    this.root = root;
-    this.host = root.querySelector('[data-board]');
-    this.status = root.querySelector('[data-status]');
-    this.note = document.querySelector('[data-game-note]');
-    this.list = document.querySelector('[data-move-list]');
-    this.picker = root.querySelector('[data-picker]');
-    this.games = (window.CHESS_GAMES || []).map(prepare);
-    this.g = 0; this.ply = 0; this.active = false; this.timer = null;
-    this.buildPicker(); this.bindControls(); this.showGame(0);
+  /* ---------- Board3D ---------- */
+  function Board3D(host) {
+    this.host = host; this.ply = 0; this.game = null; this.dirty = true;
+    this.view = { theta: 0, phi: 0.86 };
+    this.ready = this.load();
   }
-  Viewer.prototype.buildPicker = function () {
-    this.picker.innerHTML = '';
-    this.games.forEach((g, i) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = g.title; b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => this.showGame(i));
-      this.picker.appendChild(b);
-    });
-  };
-  Viewer.prototype.bindControls = function () {
-    this.root.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
-      const a = b.dataset.act, last = this.game().steps.length;
-      if (a !== 'play') this.stop();
-      if (a === 'start') this.go(0);
-      if (a === 'back') this.go(this.ply - 1);
-      if (a === 'next') this.go(this.ply + 1);
-      if (a === 'end') this.go(last);
-      if (a === 'play') this.timer ? this.stop() : this.play();
-    }));
-    this.host.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { this.stop(); this.go(this.ply + 1); e.preventDefault(); e.stopPropagation(); }
-      if (e.key === 'ArrowLeft') { this.stop(); this.go(this.ply - 1); e.preventDefault(); e.stopPropagation(); }
-    });
-  };
-  Viewer.prototype.game = function () { return this.games[this.g]; };
-  Viewer.prototype.showGame = function (i) {
-    this.stop(); this.g = i; this.ply = 0;
-    [...this.picker.children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
-    const g = this.game();
-    if (this.note) this.note.textContent = g.note;
-    this.renderList();
-    if (this.scene) { this.placePieces(); this.aimCamera(); }
-    this.updateStatus();
-  };
-  Viewer.prototype.renderList = function () {
-    const g = this.game(); if (!this.list) return;
-    const rows = []; let row = null; let n = 1;
-    g.steps.forEach((s, i) => {
-      const whiteMove = g.whiteFirst ? i % 2 === 0 : i % 2 === 1;
-      if (whiteMove || !row) { row = { n: n++, w: null, b: null }; rows.push(row); }
-      if (whiteMove) row.w = i + 1; else row.b = i + 1;
-    });
-    const fig = san => san.replace(/^[KRBN]/, m => FIG[m]);
-    const cell = (k) => k ? `<button type="button" data-ply="${k}">${fig(g.steps[k - 1].san)}</button>` : '<span>…</span>';
-    this.list.innerHTML = rows.map(r => `<li><span class="mn">${r.n}.</span>${cell(r.w)}${r.b ? cell(r.b) : ''}</li>`).join('');
-    this.list.querySelectorAll('[data-ply]').forEach(b => b.addEventListener('click', () => { this.stop(); this.go(+b.dataset.ply); }));
-  };
-  Viewer.prototype.updateStatus = function () {
-    const g = this.game(), n = this.ply, total = g.steps.length;
-    const playBtn = this.root.querySelector('[data-act="play"]');
-    playBtn.setAttribute('aria-label', this.timer ? 'Pause' : 'Play');
-    playBtn.classList.toggle('playing', !!this.timer);
-    if (this.list) this.list.querySelectorAll('[data-ply]').forEach(b => b.classList.toggle('now', +b.dataset.ply === n));
-    let text;
-    if (n === 0) text = `Starting position. ${g.whiteFirst ? 'White' : 'Black'} to move.`;
-    else {
-      text = `After ${this.label(n - 1)}`;
-      if (n === total) text += g.result === 'Checkmate' ? ', checkmate.' : g.result === 'Rook lost' ? ': the rook is lost, so the game is a draw.' : `: ${g.result.toLowerCase()}.`;
-      else text += '.';
+  Board3D.prototype.load = async function () {
+    try {
+      const THREE = await import(THREE_URL);
+      this.T = THREE;
+      const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+      this.renderer = r;
+      this.host.querySelectorAll('.loading').forEach(n => n.remove());
+      this.host.appendChild(r.domElement);
+      const scene = this.scene = new THREE.Scene();
+      this.camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+      scene.add(new THREE.HemisphereLight(0xfff4e2, 0x2a3a34, 1.15));
+      const sun = new THREE.DirectionalLight(0xffffff, 2.3);
+      sun.position.set(5, 11, 6); sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
+      sun.shadow.bias = -0.0008; scene.add(sun);
+      const top = new THREE.MeshStandardMaterial({ map: boardTexture(THREE), roughness: 0.75 });
+      const wood = new THREE.MeshStandardMaterial({ color: 0x3b2a20, roughness: 0.6 });
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(BOARD_SIZE, 0.35, BOARD_SIZE), [wood, wood, top, wood, wood, wood]);
+      slab.position.y = -0.175; slab.receiveShadow = true; scene.add(slab);
+      const glow = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+      const tile = new THREE.PlaneGeometry(1, 1); tile.rotateX(-Math.PI / 2);
+      this.marks = [glow(0xC8A456, 0.45), glow(0xC8A456, 0.6)].map(m => { const t = new THREE.Mesh(tile, m); t.position.y = 0.004; t.visible = false; scene.add(t); return t; });
+      const ring = new THREE.RingGeometry(0.3, 0.46, 40); ring.rotateX(-Math.PI / 2);
+      this.checkRing = new THREE.Mesh(ring, glow(0x9E1B32, 0.85)); this.checkRing.position.y = 0.006; this.checkRing.visible = false; scene.add(this.checkRing);
+      this.mats = {
+        w: new THREE.MeshStandardMaterial({ color: 0xF1E8D6, roughness: 0.42 }),
+        b: new THREE.MeshStandardMaterial({ color: 0x2B2420, roughness: 0.32, metalness: 0.05 })
+      };
+      this.bindOrbit();
+      new ResizeObserver(() => this.resize()).observe(this.host);
+      this.resize();
+      if (this.game) this.place();
+      this.loop();
+      return true;
+    } catch (err) {
+      this.host.insertAdjacentHTML('beforeend', '<p class="board-fail">The 3D board needs WebGL and an internet connection to load. The moves are still listed beside it.</p>');
+      return false;
     }
-    this.status.textContent = text;
-    const cur = this.list && this.list.querySelector('.now');
-    if (cur && cur.scrollIntoView) { const box = this.list; const t = cur.offsetTop - box.clientHeight / 2; box.scrollTo({ top: t, behavior: calm ? 'auto' : 'smooth' }); }
   };
-  Viewer.prototype.label = function (i) {
-    const g = this.game(), white = g.whiteFirst ? i % 2 === 0 : i % 2 === 1;
-    const num = Math.floor((i + (g.whiteFirst ? 0 : 1)) / 2) + 1;
-    return `${num}${white ? '.' : '\u2026'} ${g.steps[i].san}`;
-  };
-  Viewer.prototype.play = function () {
-    if (this.ply >= this.game().steps.length) this.go(0);
-    this.timer = setInterval(() => {
-      if (this.ply >= this.game().steps.length) return this.stop();
-      this.go(this.ply + 1);
-    }, calm ? 1200 : 950);
-    this.updateStatus();
-  };
-  Viewer.prototype.stop = function () { clearInterval(this.timer); this.timer = null; if (this.status) this.updateStatus(); };
-  Viewer.prototype.go = function (n) {
-    const g = this.game(); n = Math.max(0, Math.min(g.steps.length, n));
-    if (n === this.ply) return;
-    const forward = n === this.ply + 1;
-    this.ply = n;
-    if (this.scene) forward && !calm ? this.animateStep(g.steps[n - 1]) : this.placePieces();
-    this.updateStatus();
-  };
-
-  /* ---------- three.js scene ---------- */
-  Viewer.prototype.load = async function () {
-    if (this.loading) return this.loading;
-    this.loading = (async () => {
-      try {
-        const THREE = await import(THREE_URL);
-        this.T = THREE;
-        const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-        r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-        this.renderer = r;
-        this.host.innerHTML = ''; this.host.appendChild(r.domElement);
-        const scene = this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-        scene.add(new THREE.HemisphereLight(0xfff4e2, 0x2a3a34, 1.1));
-        const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-        sun.position.set(5, 11, 6); sun.castShadow = true;
-        sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
-        sun.shadow.bias = -0.0008; scene.add(sun);
-        const top = new THREE.MeshStandardMaterial({ map: boardTexture(THREE), roughness: 0.75 });
-        const wood = new THREE.MeshStandardMaterial({ color: 0x3b2a20, roughness: 0.6 });
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(BOARD_SIZE, 0.35, BOARD_SIZE), [wood, wood, top, wood, wood, wood]);
-        slab.position.y = -0.175; slab.receiveShadow = true; scene.add(slab);
-        const glow = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
-        const tile = new THREE.PlaneGeometry(1, 1); tile.rotateX(-Math.PI / 2);
-        this.marks = [glow(0xC8A456, 0.45), glow(0xC8A456, 0.6)].map(m => { const t = new THREE.Mesh(tile, m); t.position.y = 0.004; t.visible = false; scene.add(t); return t; });
-        const ring = new THREE.RingGeometry(0.3, 0.46, 40); ring.rotateX(-Math.PI / 2);
-        this.checkRing = new THREE.Mesh(ring, glow(0x9E1B32, 0.85)); this.checkRing.position.y = 0.006; this.checkRing.visible = false; scene.add(this.checkRing);
-        this.mats = {
-          w: new THREE.MeshStandardMaterial({ color: 0xF1E8D6, roughness: 0.42 }),
-          b: new THREE.MeshStandardMaterial({ color: 0x2B2420, roughness: 0.32, metalness: 0.05 })
-        };
-        this.view = { theta: 0, phi: 0.86, radius: 16.5 };
-        this.bindOrbit();
-        new ResizeObserver(() => this.resize()).observe(this.host);
-        this.resize(); this.placePieces(); this.aimCamera(); this.loop();
-      } catch (err) {
-        this.host.innerHTML = '<p class="board-fail">The 3D board needs WebGL and an internet connection to load. The moves are listed on the facing page.</p>';
-      }
-    })();
-    return this.loading;
-  };
-  Viewer.prototype.resize = function () {
+  Board3D.prototype.resize = function () {
     const w = this.host.clientWidth, h = this.host.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h || !this.renderer) return;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    this.view.radius = 16.5 * Math.max(1, 1.02 / Math.max(w / h, 0.55));
-    this.camera.updateProjectionMatrix(); this.aimCamera();
+    this.baseRadius = 18.5 * Math.max(1, 1.05 / Math.max(w / h, 0.5));
+    this.camera.updateProjectionMatrix(); this.aim();
   };
-  Viewer.prototype.aimCamera = function (keepTheta) {
-    const g = this.game();
-    if (!keepTheta && !this.dragged) this.view.theta = g.whiteFirst ? 0 : Math.PI; // look from the attacker's side
-    const { theta, phi, radius } = this.view;
+  Board3D.prototype.aim = function () {
+    if (!this.camera) return;
+    const { theta, phi } = this.view, radius = this.baseRadius || 16;
     this.camera.position.set(radius * Math.sin(phi) * Math.sin(theta), radius * Math.cos(phi), radius * Math.sin(phi) * Math.cos(theta));
-    this.camera.lookAt(0, -0.7, 0); this.dirty = true;
+    this.camera.lookAt(0, -1.1, 0); this.dirty = true;
   };
-  Viewer.prototype.bindOrbit = function () {
+  Board3D.prototype.resetView = function () {
+    this.dragged = false; this.view.phi = 0.86;
+    if (this.game) this.view.theta = this.game.whiteFirst ? 0 : Math.PI; // look from the attacker's side
+    this.aim();
+  };
+  Board3D.prototype.bindOrbit = function () {
     const el = this.renderer.domElement; let last = null;
     el.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => {
       if (!last) return;
       const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
-      this.view.theta -= dx * 0.009; this.view.phi = Math.max(0.2, Math.min(1.3, this.view.phi - dy * 0.006));
-      this.dragged = true; this.aimCamera(true);
+      this.view.theta -= dx * 0.008; this.view.phi = Math.max(0.15, Math.min(1.3, this.view.phi - dy * 0.006));
+      this.dragged = true; this.aim();
     });
     const end = () => { last = null; };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-    const reset = this.root.querySelector('[data-act="view"]');
-    if (reset) reset.addEventListener('click', () => { this.dragged = false; this.view.phi = 0.86; this.aimCamera(); });
   };
-  Viewer.prototype.placePieces = function () {
-    const T = this.T, g = this.game();
+
+  /* Show a game ({fen, moves:[{uci, san}]}) from its start. */
+  Board3D.prototype.setGame = function (game) {
+    const flip = !this.game || this.game.whiteFirst !== prepare(game).whiteFirst;
+    this.game = prepare(game); this.ply = 0;
+    if (!this.dragged || flip) { this.view.theta = this.game.whiteFirst ? 0 : Math.PI; this.dragged = false; }
+    if (this.scene) { this.place(); this.aim(); }
+  };
+  Board3D.prototype.go = function (n) {
+    const g = this.game; if (!g) return;
+    n = Math.max(0, Math.min(g.steps.length, n));
+    if (n === this.ply) return;
+    const forward = n === this.ply + 1;
+    this.ply = n;
+    if (!this.scene) return;
+    forward && !calm ? this.animate(g.steps[n - 1]) : this.place();
+  };
+  Board3D.prototype.place = function () {
+    const T = this.T, g = this.game;
     if (this.meshes) this.meshes.forEach(m => this.scene.remove(m));
     this.meshes = g.pieces.map(p => { const m = pieceMesh(T, p.type, p.white ? this.mats.w : this.mats.b); if (!p.white) m.rotation.y = Math.PI; this.scene.add(m); return m; });
     const frame = g.frames[this.ply];
     g.pieces.forEach((p, i) => {
       const m = this.meshes[i], s = frame[p.id];
-      m.visible = s !== null; m.scale.setScalar(1); m.rotation.z = 0;
+      m.visible = s !== null;
       if (s !== null) { const q = pos3(s); m.position.set(q.x, 0, q.z); }
     });
     this.tween = null; this.decorate(); this.dirty = true;
   };
-  Viewer.prototype.decorate = function () {
-    const g = this.game(), n = this.ply;
-    const step = n ? g.steps[n - 1] : null;
+  Board3D.prototype.moverIsWhite = function (i) { const g = this.game; return g.whiteFirst ? i % 2 === 0 : i % 2 === 1; };
+  Board3D.prototype.decorate = function () {
+    const g = this.game, n = this.ply, step = n ? g.steps[n - 1] : null;
     this.marks.forEach(m => { m.visible = !!step; });
-    if (step) { [step.from, step.to].forEach((s, i) => { const q = pos3(s); this.marks[i].position.set(q.x, 0.004, q.z); }); }
+    if (step) [step.from, step.to].forEach((s, i) => { const q = pos3(s); this.marks[i].position.set(q.x, 0.004, q.z); });
     const san = step ? step.san : '';
-    const kingIdx = g.pieces.findIndex(p => p.type === 'k' && p.white !== (g.whiteFirst ? (n - 1) % 2 === 0 : (n - 1) % 2 === 1));
+    const kingIdx = step ? g.pieces.findIndex(p => p.type === 'k' && p.white !== this.moverIsWhite(n - 1)) : -1;
     this.checkRing.visible = /[+#]/.test(san) && kingIdx >= 0;
     if (this.checkRing.visible) { const q = pos3(g.frames[n][g.pieces[kingIdx].id]); this.checkRing.position.set(q.x, 0.006, q.z); }
-    if (san.endsWith('#') && kingIdx >= 0) { this.fallen = this.meshes[kingIdx]; } else this.fallen = null;
+    this.fallen = san.endsWith('#') && kingIdx >= 0 ? this.meshes[kingIdx] : null;
     if (this.fallen) { this.fallen.rotation.z = calm || !this.tween ? 1.25 : 0; this.fallT = performance.now(); }
   };
-  Viewer.prototype.animateStep = function (step) {
-    const g = this.game();
-    if (!this.meshes) return this.placePieces();
+  Board3D.prototype.animate = function (step) {
+    const g = this.game;
     const i = g.pieces.findIndex(p => p.id === step.mover);
     const m = this.meshes[i], a = pos3(step.from), b = pos3(step.to);
     const lift = g.pieces[i].type === 'r' || g.pieces[i].type === 'b' ? 0.18 : 0.5;
     const taken = step.taken === null ? null : this.meshes[g.pieces.findIndex(p => p.id === step.taken)];
-    this.tween = { m, a, b, lift, taken, t0: performance.now(), dur: 460 };
+    this.tween = { m, a, b, lift, taken, t0: performance.now(), dur: 420 };
     this.decorate();
   };
-  Viewer.prototype.loop = function () {
+  Board3D.prototype.loop = function () {
     const tick = (now) => {
       requestAnimationFrame(tick);
-      if (!this.active) return;
       const tw = this.tween;
       if (tw) {
         const t = Math.min(1, (now - tw.t0) / tw.dur), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         tw.m.position.set(tw.a.x + (tw.b.x - tw.a.x) * e, Math.sin(Math.PI * t) * tw.lift, tw.a.z + (tw.b.z - tw.a.z) * e);
-        if (tw.taken) { tw.taken.scale.setScalar(1 - e); if (t === 1) tw.taken.visible = false; }
+        if (tw.taken) { tw.taken.scale.setScalar(Math.max(0.001, 1 - e)); if (t === 1) tw.taken.visible = false; }
         if (t === 1) { this.tween = null; if (this.fallen) this.fallT = now; }
         this.dirty = true;
       } else if (this.fallen && this.fallen.rotation.z < 1.25) {
@@ -322,11 +243,7 @@
     };
     requestAnimationFrame(tick);
   };
-  Viewer.prototype.setActive = function (on) {
-    this.active = on;
-    if (on) { this.load().then(() => { if (this.renderer) { this.resize(); this.dirty = true; } }); }
-    else this.stop();
-  };
 
-  window.ChessViewer = { create: (root) => new Viewer(root) };
+  window.Board3D = Board3D;
+  window.Board3D.prepare = prepare;
 })();

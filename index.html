@@ -16,7 +16,8 @@
     <a class="name" href="#cover">Chris Scotti</a>
     <nav aria-label="Site">
       <a href="#contents">Contents</a>
-      <a href="https://github.com/cscotti-Navy/myPorfolio-">Code on GitHub</a>
+      <a href="chess.html">Endgame board</a>
+      <a class="github" href="https://github.com/cscotti-Navy/myPorfolio-">Code on GitHub</a>
     </nav>
   </header>
 
@@ -264,31 +265,33 @@
       <h2>Why an endgame</h2>
       <p class="j">Full chess is far too big to evolve on a laptop. An ending with three or four pieces is small enough to experiment with, and it has something most problems don't: a perfect answer key. Working backward from every possible checkmate gives the exact number of moves the fastest mate takes from any position, so I can measure how close evolved players come to perfect play.</p>
       <div class="aside"><p>Working backward from the end of a game is called retrograde analysis. Richard Bellman proposed it for chess in 1965 as an application of his dynamic programming. Tables built this way are now called endgame tablebases.</p></div>
-      <p class="j">I use two endings. King and rook against king is the easy one. King, bishop and knight against king is famously hard, even for strong players, and in my version Black is the side trying to mate. Turn the page to watch both.</p>
+      <p class="j">I use two endings. King and rook against king is the easy one. King, bishop and knight against king is famously hard, even for strong players, and in my version Black is the side trying to mate.</p>
       <p class="folio">16</p>
     </section>
-    <section class="pg" data-id="board" data-label="Chapter III, The board">
+    <section class="pg" data-id="board" data-label="Chapter III, Against Stockfish">
       <div class="rh">Chapter III</div>
-      <h2>The moves</h2>
-      <p class="game-note" data-game-note></p>
-      <ol class="moves" data-move-list aria-label="Moves of the game"></ol>
-      <p class="hint">Click a move to jump to it, or select the board and use the arrow keys.</p>
+      <h2>Against Stockfish</h2>
+      <p class="j">To see how hard these endings are, I set four attackers against the same perfect defender from 50 random positions each: perfect play, the chess engine Stockfish searching 12 moves deep, Stockfish looking just one move ahead, and random moves.</p>
+      <table class="results">
+        <thead><tr><th></th><th>King and rook</th><th>Bishop and knight</th></tr></thead>
+        <tbody>
+          <tr><td>Perfect play</td><td>50 of 50</td><td>50 of 50</td></tr>
+          <tr><td>Stockfish, 12 deep</td><td>50 of 50, +1.5</td><td>36 of 50, +11.2</td></tr>
+          <tr><td>Stockfish, 1 ahead</td><td>0 of 50</td><td>1 of 50</td></tr>
+          <tr><td>Random moves</td><td>0 of 50</td><td>0 of 50</td></tr>
+        </tbody>
+      </table>
+      <p class="tnote">Games mated within 50 moves, and the average extra moves needed compared with perfect play.</p>
+      <p class="j">Looking one move ahead is how my evolved players choose moves, and even Stockfish's hand-tuned evaluation never mates the rook ending that way: it shuffles until the position repeats. That is the bar evolution has to clear.</p>
       <p class="folio">17</p>
     </section>
-    <section class="pg" data-label="Chapter III, The board">
-      <div class="chess" id="chess">
-        <div class="picker" data-picker role="group" aria-label="Choose a game"></div>
-        <div class="board3d" data-board tabindex="0" aria-label="3D chess board. Drag to turn it; arrow keys step through the moves."><p class="loading">Setting up the board&hellip;</p></div>
-        <div class="act" role="group" aria-label="Replay">
-          <button type="button" data-act="start" aria-label="Back to the start"><svg viewBox="0 0 20 20"><path d="M5 4v12M15 4 8 10l7 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></button>
-          <button type="button" data-act="back" aria-label="Previous move"><svg viewBox="0 0 20 20"><path d="M13 4 6 10l7 6z" fill="currentColor"/></svg></button>
-          <button type="button" class="play" data-act="play" aria-label="Play"><svg class="play-i" viewBox="0 0 20 20"><path d="M6 3.5 16 10 6 16.5z" fill="currentColor"/></svg><svg class="pause-i" viewBox="0 0 20 20"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z" fill="currentColor"/></svg></button>
-          <button type="button" data-act="next" aria-label="Next move"><svg viewBox="0 0 20 20"><path d="M7 4l7 6-7 6z" fill="currentColor"/></svg></button>
-          <button type="button" data-act="end" aria-label="Go to the last move"><svg viewBox="0 0 20 20"><path d="M15 4v12M5 4l7 6-7 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></button>
-          <button type="button" class="view" data-act="view">Reset view</button>
-        </div>
-        <p class="board-status" data-status aria-live="polite"></p>
-      </div>
+    <section class="pg" data-label="Chapter III, The endgame board">
+      <div class="rh">The endgame</div>
+      <figure class="plate">
+        <a href="chess.html"><img src="endgame-board.jpg" alt="A 3D chess board seen from Black's side: Black's king, bishop and knight close in on White's lone king." data-nozoom></a>
+        <figcaption><b>Fig. 3.1</b>The endgame board: every game from this chapter in 3D, from perfect play to Stockfish to random moves, in both endings.</figcaption>
+      </figure>
+      <p class="open-board"><a class="board-link" href="chess.html">Open the endgame board</a></p>
       <p class="folio">18</p>
     </section>
     <section class="pg" data-label="Chapter III, The endgame">
@@ -301,9 +304,9 @@
     <section class="pg" data-label="Chapter III, The endgame">
       <div class="rh">The endgame</div>
       <h2>Measuring against perfect play</h2>
-      <p class="j">The answer key turns results into numbers. For each evolved attacker I can report how often it mates, and how many extra moves it needs compared with perfect play from the same positions. A random attacker is the floor: on the board, it loses its rook within four moves.</p>
+      <p class="j">The answer key turns results into numbers. For each evolved attacker I can report how often it mates, and how many extra moves it needs compared with perfect play from the same positions. A random attacker is the floor: on the endgame board, it loses its rook within four moves.</p>
       <h2>Bishop and knight</h2>
-      <p class="j">This ending is the real test. The lone king can only be mated in a corner the bishop can reach, so a simple rule like &ldquo;push the king to the edge&rdquo; leads to the wrong corner. Perfect play can take up to 33 moves. On the board, Black drives White's king from the middle of the board to a8, the corner that matches its light-squared bishop, and mates in 30.</p>
+      <p class="j">This ending is the real test. The lone king can only be mated in a corner the bishop can reach, so a simple rule like &ldquo;push the king to the edge&rdquo; leads to the wrong corner. Perfect play can take up to 33 moves. On the endgame board, Black drives White's king from the middle of the board to a8, the corner that matches its light-squared bishop, and mates in 30.</p>
       <p class="folio">20</p>
     </section>
     <section class="pg" data-label="Chapter III, The endgame">
@@ -313,13 +316,13 @@
       <ul class="files">
         <li><code>coevolve_endgame.py</code> is the coevolution program. Set <code>ENDGAME</code> at the top to <code>"KRK"</code> or <code>"KBNK"</code>.</li>
       </ul>
-      <p class="j">The perfect games on the board come from solving every position of each ending, working backward from checkmate.</p>
+      <p class="j">The perfect games on the endgame board come from solving every position of each ending, working backward from checkmate.</p>
       <p class="folio">21</p>
     </section>
 
     <section class="pg" data-id="about" data-label="About this book">
       <h2 class="toc-title">About this book</h2>
-      <p class="j">The text is set in EB Garamond, a modern revival of the types cut by Claude Garamond in sixteenth-century Paris. The book is plain HTML, CSS and JavaScript, hosted on GitHub Pages. The chess board in Chapter III is drawn with three.js.</p>
+      <p class="j">The text is set in EB Garamond, a modern revival of the types cut by Claude Garamond in sixteenth-century Paris. The book is plain HTML, CSS and JavaScript, hosted on GitHub Pages. The endgame board for Chapter III is drawn with three.js.</p>
       <p class="j">The code for every chapter, including the notebooks and Python files behind each figure, is in the <a href="https://github.com/cscotti-Navy/myPorfolio-">myPorfolio- repository on GitHub</a>.</p>
       <p class="folio">22</p>
     </section>
@@ -333,8 +336,6 @@
 
   </div>
 
-  <script src="chess-games.js"></script>
-  <script src="chess-board.js"></script>
   <script src="book.js"></script>
 </body>
 </html>

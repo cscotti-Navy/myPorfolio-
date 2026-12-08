@@ -10,7 +10,6 @@
   const prevBtn = document.getElementById('prev');
   const nextBtn = document.getElementById('next');
   const source = [...document.querySelectorAll('#pages > .pg')];
-  const viewer = window.ChessViewer ? window.ChessViewer.create(document.getElementById('chess')) : null;
   const TURN_MS = 950;
   const startHash = location.hash.slice(1);
 
@@ -18,13 +17,16 @@
 
   /* ---------- size and binding ---------- */
   function layout() {
-    const W = desk.clientWidth - 24, H = desk.clientHeight - 20;
-    const next = W >= 860 && H >= 470 ? 'spread' : 'single';
+    // Leave room for the side arrows on wide screens, and the arrow bar on phones.
+    const wide = desk.clientWidth >= 900 && desk.clientHeight >= 480;
+    const W = desk.clientWidth - (wide ? 140 : 16), H = desk.clientHeight - (wide ? 52 : 80);
+    const next = wide ? 'spread' : 'single';
     let pw, ph;
     if (next === 'spread') { pw = Math.min(W / 2, H * 0.72); ph = pw / 0.72; }
-    else { pw = Math.min(W, 560, H * 0.74); ph = Math.min(H, pw * 1.85); }
+    else { pw = Math.min(W, 600, H * 0.74); ph = Math.min(H, pw * 1.85); }
     book.style.setProperty('--pw', Math.floor(pw) + 'px');
     book.style.setProperty('--ph', Math.floor(ph) + 'px');
+    document.documentElement.style.setProperty('--bookw', Math.floor(next === 'spread' ? 2 * pw : pw) + 'px');
     if (next !== mode) { const keep = visiblePages()[0] || source[0]; mode = next; bind(); show(indexFor(keep), true); }
   }
 
@@ -100,7 +102,6 @@
     let id = 'cover';
     for (let i = pages.indexOf(vis[vis.length - 1]); i >= 0; i--) if (pages[i].dataset.id) { id = pages[i].dataset.id; break; }
     if (location.hash.slice(1) !== id) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
-    if (viewer) viewer.setActive(vis.some(p => p.contains(document.getElementById('chess'))));
   }
 
   /* ---------- turning ---------- */
@@ -139,13 +140,13 @@
   prevBtn.addEventListener('click', prev);
   nextBtn.addEventListener('click', next);
   document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.target.closest('input, textarea, select, [data-board]')) return;
+    if (e.defaultPrevented || e.target.closest('input, textarea, select')) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { next(); e.preventDefault(); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { prev(); e.preventDefault(); }
   });
   let start = null;
   desk.addEventListener('pointerdown', e => {
-    start = e.target.closest('[data-board], .moves, button, a') ? null : [e.clientX, e.clientY];
+    start = e.target.closest('button, a') ? null : [e.clientX, e.clientY];
   });
   desk.addEventListener('pointerup', e => {
     if (!start) return;
@@ -163,7 +164,7 @@
   zoom.addEventListener('click', () => zoom.close());
   book.addEventListener('click', e => {
     const img = e.target.closest('figure img');
-    if (!img || !zoom.showModal) return;
+    if (!img || img.hasAttribute('data-nozoom') || !zoom.showModal) return;
     zoom.querySelector('img').src = img.src; zoom.querySelector('img').alt = img.alt;
     zoom.querySelector('p').textContent = (img.closest('figure').querySelector('figcaption')?.textContent || '').replace(/^(Fig\. [\d.]+)/, '$1 ');
     zoom.showModal();

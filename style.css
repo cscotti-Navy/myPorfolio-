@@ -31,26 +31,35 @@ body {
   background: radial-gradient(ellipse 80% 70% at 50% 35%, var(--table-lit), var(--table) 75%), var(--table);
   color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.5;
   font-variant-numeric: oldstyle-nums;
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
 }
 a { color: var(--garnet); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 :focus-visible { outline: 3px solid var(--gilt); outline-offset: 2px; }
 button { font: inherit; color: inherit; }
 
 /* Table chrome around the book */
-.shelf { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.7rem 1.25rem; color: #E6DDCB; }
+.shelf { display: flex; justify-content: space-between; align-items: baseline; gap: 0.4rem 1rem; flex-wrap: wrap; padding: 0.55rem 1.25rem; color: #E6DDCB; }
 .shelf a { color: #EFE6D2; text-decoration-color: rgba(239, 230, 210, 0.4); }
 .shelf .name { font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-size: 1.15rem; text-decoration: none; }
 .shelf nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
 
-.desk { position: relative; display: grid; place-items: center; overflow: hidden; }
-.controls { display: flex; justify-content: center; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem 0.9rem; color: #E6DDCB; }
-.controls .where { min-width: 14rem; text-align: center; font-style: italic; font-size: 1.02rem; }
+.desk { position: relative; display: grid; place-items: center; overflow: hidden; padding-bottom: 40px; }
+@media (max-width: 899px), (max-height: 479px) { .desk { padding-bottom: 70px; } }
+@media (max-width: 520px) { .shelf { font-size: 0.95rem; flex-wrap: nowrap; } .shelf nav { gap: 0.9rem; } .shelf .github { display: none; } }
+.controls { position: fixed; inset: auto 0 0 0; height: 0; color: #E6DDCB; }
+.controls .where { position: fixed; left: 50%; bottom: 0.7rem; transform: translateX(-50%); white-space: nowrap; font-style: italic; font-size: 1rem; }
+.controls .turnbtn { position: fixed; top: 50%; margin-top: 1rem; width: 52px; height: 52px; }
+#prev { left: max(1rem, calc(50% - var(--bookw, 100vw) / 2 - 66px)); }
+#next { right: max(1rem, calc(50% - var(--bookw, 100vw) / 2 - 66px)); }
+@media (max-width: 899px), (max-height: 479px) {
+  .controls .turnbtn { top: auto; bottom: 0.9rem; margin: 0; width: 46px; height: 46px; }
+  #prev { left: 0.9rem; } #next { right: 0.9rem; }
+  .controls .where { bottom: 1.5rem; max-width: calc(100vw - 9rem); overflow: hidden; text-overflow: ellipsis; font-size: 0.95rem; }
+}
 .turnbtn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(230, 221, 203, 0.35); background: rgba(0, 0, 0, 0.18); color: #F3EBDA; cursor: pointer; display: grid; place-items: center; }
 .turnbtn:hover:not(:disabled) { background: rgba(201, 166, 90, 0.25); border-color: var(--gilt); }
 .turnbtn:disabled { opacity: 0.3; cursor: default; }
 .turnbtn svg { width: 18px; height: 18px; }
-@media (max-width: 560px) { .controls .where { min-width: 0; flex: 1; font-size: 0.95rem; } }
 
 /* ---------- The book ---------- */
 .book { position: relative; width: calc(var(--pw) * 2); height: var(--ph); perspective: 2600px; transition: transform 0.9s cubic-bezier(.45, .1, .2, 1); }
@@ -158,33 +167,17 @@ ul.files li { margin-bottom: 0.3em; }
 .face:hover .corner, .corner:focus-visible { opacity: 1; }
 .single .back .corner { display: none; }
 
-/* ---------- Chapter III: the chess board ---------- */
-.chess { display: flex; flex-direction: column; gap: 0.6em; height: 100%; }
-.picker { display: flex; flex-wrap: wrap; gap: 0.35em; }
-.picker button, .act button { border: 1px solid var(--rule); background: transparent; border-radius: 999px; padding: 0.15em 0.75em; cursor: pointer; font-size: 0.82em; min-height: 2.2em; }
-.picker button[aria-pressed="true"] { background: var(--garnet); border-color: var(--garnet); color: #FBF3E6; }
-@media (prefers-color-scheme: dark) { .picker button[aria-pressed="true"] { color: #1B1714; } }
-.board3d { position: relative; flex: 1; min-height: 12em; border-radius: 3px; background: radial-gradient(ellipse at 50% 60%, rgba(0, 0, 0, .06), transparent 70%); touch-action: none; cursor: grab; }
-.board3d:active { cursor: grabbing; }
-.board3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; outline: none; }
-.board3d .loading, .board-fail { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-style: italic; padding: 1em; margin: 0; }
-.act { display: flex; justify-content: center; gap: 0.35em; align-items: center; }
-.act button { width: 2.4em; height: 2.4em; padding: 0; display: grid; place-items: center; border-radius: 50%; }
-.act button svg { width: 1em; height: 1em; }
-.act button:hover, .picker button:hover { border-color: var(--garnet); }
-.act .play .pause-i, .act .play.playing .play-i { display: none; }
-.act .play.playing .pause-i { display: block; }
-.act .view { width: auto; border-radius: 999px; padding: 0 0.8em; margin-left: 0.6em; font-size: 0.82em; }
-.board-status { text-align: center; min-height: 2.8em; font-size: 0.9em; margin: 0; }
-.moves { list-style: none; margin: 0; padding: 0 0.2em 0 0; flex: 1; overflow-y: auto; columns: 2; column-gap: 1.2em; font-size: 0.92em; }
-.moves li { display: grid; grid-template-columns: 1.8em 1fr 1fr; break-inside: avoid; }
-.moves .mn { color: var(--muted); }
-.moves button { border: 0; background: none; padding: 0.05em 0.25em; text-align: left; cursor: pointer; border-radius: 3px; font-variant-numeric: lining-nums; }
-.moves button:hover { color: var(--garnet); }
-.moves button.now { background: var(--garnet); color: #FBF3E6; }
-@media (prefers-color-scheme: dark) { .moves button.now { color: #1B1714; } }
-.game-note { font-style: italic; color: var(--muted); }
-.hint { font-size: 0.82em; color: var(--muted); margin: 0.6em 0 0 !important; }
+/* ---------- Chapter III ---------- */
+.results { width: 100%; border-collapse: collapse; font-size: 0.86em; margin: 0.3em 0 0.4em; font-variant-numeric: lining-nums; }
+.results th { font-weight: 400; color: var(--muted); text-align: left; padding: 0 0 0.3em; }
+.results td { border-top: 1px solid var(--rule); padding: 0.3em 0.4em 0.3em 0; }
+.tnote { font-size: 0.8em; color: var(--muted); }
+.plate { margin-top: 1.5em; }
+.plate img { --fh: 52cqh; cursor: pointer; border-color: #3B2A20; background: #1E2C27; }
+.open-board { text-align: center; margin-top: 0.6em !important; }
+.board-link { display: inline-block; background: var(--garnet); color: #FBF3E6; text-decoration: none; border-radius: 999px; padding: 0.35em 1.2em; }
+.board-link:hover { filter: brightness(1.1); }
+@media (prefers-color-scheme: dark) { .board-link { color: #1B1714; } }
 
 /* Full-size figure */
 figure img { cursor: zoom-in; }

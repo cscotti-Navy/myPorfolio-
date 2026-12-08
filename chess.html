@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Endgame Board | Chris Scotti</title>
+  <meta name="description" content="A full-screen 3D chess board comparing perfect play, Stockfish and random moves in the king and rook and the bishop and knight endgames.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* Same table, cloth and paper as the book: the board sits on the green reading-room
+       table, and the paper panel beside it is the score sheet. */
+    :root {
+      color-scheme: light;
+      --table: #1E2C27; --table-lit: #2D423A; --paper: #FBF9F3; --ink: #27231F; --muted: #6C645A;
+      --rule: #DDD5C6; --garnet: #7E1D30; --gilt: #C9A65A; --on-garnet: #FBF3E6;
+      --serif: "EB Garamond", Garamond, "Times New Roman", serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --table: #111916; --table-lit: #1B2823; --paper: #24211D; --ink: #EAE4D8; --muted: #AFA595; --rule: #3F3A32; --garnet: #E08C9B; --on-garnet: #1B1714; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    * { box-sizing: border-box; min-width: 0; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 1.45; color: var(--ink); background: var(--table); font-variant-numeric: lining-nums; }
+    button { font: inherit; color: inherit; }
+    a { color: var(--garnet); }
+    :focus-visible { outline: 3px solid var(--gilt); outline-offset: 2px; }
+
+    .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 430px); height: 100dvh; }
+
+    /* ---------- the table with the board ---------- */
+    .stage { position: relative; background: radial-gradient(ellipse 75% 70% at 50% 45%, var(--table-lit), var(--table) 75%); color: #EFE6D2; overflow: hidden; }
+    .board { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+    .board:active { cursor: grabbing; }
+    .board canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+    .board .loading, .board-fail { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-style: italic; color: #CFC6B4; margin: 0; padding: 2rem; }
+    .topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1rem 1.4rem; pointer-events: none; }
+    .topbar > * { pointer-events: auto; }
+    .back { color: #EFE6D2; text-decoration-color: rgba(239, 230, 210, .4); }
+    .here { font-variant-caps: all-small-caps; letter-spacing: .08em; color: var(--gilt); font-size: 1.1rem; }
+    .dock { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: .5rem; padding: 1rem 1rem 1.3rem; pointer-events: none;
+      background: linear-gradient(to top, rgba(14, 22, 19, .75), rgba(14, 22, 19, 0)); }
+    .dock > * { pointer-events: auto; }
+    .status { margin: 0; font-size: 1.15rem; text-align: center; min-height: 1.6em; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+    .transport { display: flex; gap: .5rem; align-items: center; }
+    .transport button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(239, 230, 210, .35); background: rgba(0, 0, 0, .3); color: #F3EBDA; cursor: pointer; display: grid; place-items: center; }
+    .transport button:hover { border-color: var(--gilt); background: rgba(201, 166, 90, .22); }
+    .transport .play { width: 58px; height: 58px; background: var(--gilt); color: #1E2C27; border-color: var(--gilt); }
+    .transport .play:hover { background: #D8B86E; }
+    .transport svg { width: 18px; height: 18px; }
+    .transport .play .pause-i, .transport .play.playing .play-i { display: none; }
+    .transport .play.playing .pause-i { display: block; }
+    .transport .view { width: auto; border-radius: 999px; padding: 0 1rem; height: 40px; margin-left: .4rem; font-size: .95rem; }
+    .progress { width: min(420px, 80%); height: 3px; background: rgba(239, 230, 210, .2); border-radius: 2px; overflow: hidden; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--gilt); transition: width .3s; }
+
+    /* ---------- the score sheet ---------- */
+    .sheet { background: var(--paper); overflow-y: auto; padding: 1.6rem 1.6rem 2.5rem; box-shadow: -10px 0 30px rgba(0, 0, 0, .35); }
+    .sheet h1 { font-weight: 400; font-size: 2rem; line-height: 1.08; margin: 0 0 .4rem; }
+    .lede { color: var(--muted); margin: 0 0 1.4rem; }
+    .sheet h2 { font-weight: 400; font-style: italic; font-size: 1.2rem; margin: 1.6rem 0 .55rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+    .sheet h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+    .seg button, .chips button { border: 1px solid var(--rule); background: transparent; border-radius: 6px; padding: .5rem .7rem; cursor: pointer; text-align: left; line-height: 1.2; min-height: 44px; }
+    .seg button small { display: block; color: var(--muted); font-size: .85rem; margin-top: .15rem; }
+    .seg button[aria-pressed="true"], .chips button[aria-pressed="true"] { background: var(--garnet); border-color: var(--garnet); color: var(--on-garnet); }
+    .seg button[aria-pressed="true"] small { color: inherit; opacity: .85; }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .chips button { border-radius: 999px; padding: .3rem .9rem; font-size: .95rem; }
+    .seg button:hover, .chips button:hover { border-color: var(--garnet); }
+    .best { margin: .6rem 0 0; color: var(--muted); font-size: .98rem; }
+
+    /* attacker rows: the comparison for this position */
+    .rows { display: grid; gap: .35rem; }
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .8rem; align-items: baseline; text-align: left; width: 100%;
+      border: 1px solid var(--rule); background: transparent; border-radius: 6px; padding: .55rem .75rem .6rem; cursor: pointer; }
+    .row:hover:not(:disabled) { border-color: var(--garnet); }
+    .row[aria-pressed="true"] { border-color: var(--garnet); box-shadow: inset 3px 0 0 var(--garnet); }
+    .row .who { font-size: 1.02rem; }
+    .row .res { font-size: .95rem; white-space: nowrap; }
+    .row .res.fail { color: var(--muted); font-style: italic; }
+    .row .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--rule) 60%, transparent); overflow: hidden; }
+    .row .bar i { display: block; height: 100%; border-radius: 3px; background: var(--garnet); }
+    .row .bar i.fail { background: repeating-linear-gradient(135deg, var(--muted) 0 3px, transparent 3px 6px); opacity: .6; }
+    .row:disabled { cursor: default; opacity: .6; }
+    .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; margin-top: .2rem; }
+
+    .moves { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 1rem; font-size: .95rem; max-height: 15rem; overflow-y: auto; }
+    .moves li { display: grid; grid-template-columns: 2em 1fr 1fr; break-inside: avoid; }
+    .moves .mn { color: var(--muted); }
+    .moves button { border: 0; background: none; padding: .05rem .25rem; text-align: left; cursor: pointer; border-radius: 3px; }
+    .moves button:hover { color: var(--garnet); }
+    .moves button.now { background: var(--garnet); color: var(--on-garnet); }
+
+    /* summary across random positions */
+    table.sum { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    .sum th { font-weight: 400; color: var(--muted); text-align: left; font-size: .85rem; padding: 0 0 .3rem; }
+    .sum th:last-child, .sum td:last-child { text-align: right; }
+    .sum td { padding: .4rem 0; border-top: 1px solid var(--rule); vertical-align: middle; }
+    .sum .meter { display: flex; align-items: center; gap: .5rem; }
+    .sum .meter span { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--rule) 60%, transparent); overflow: hidden; }
+    .sum .meter i { display: block; height: 100%; background: var(--garnet); }
+    .sum .meter b { font-weight: 400; min-width: 3.2em; text-align: right; }
+    .sum td:first-child { padding-right: .6rem; }
+    .note { color: var(--muted); font-size: .9rem; margin: .7rem 0 0; }
+    details { margin-top: 1.4rem; border-top: 1px solid var(--rule); padding-top: 1rem; color: var(--muted); font-size: .92rem; }
+    summary { cursor: pointer; color: var(--ink); }
+    details p { margin: .5rem 0 0; }
+
+    @media (max-width: 880px) {
+      .app { grid-template-columns: 1fr; height: auto; }
+      .stage { height: 64vh; min-height: 380px; }
+      .sheet { box-shadow: none; padding: 1.4rem 1.1rem 2.5rem; }
+      .transport button { width: 44px; height: 44px; }
+      .transport .play { width: 52px; height: 52px; }
+      .transport .view { display: none; }
+      .status { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <section class="stage" aria-label="Chess board">
+      <div class="board" id="board" tabindex="0" aria-label="3D chess board. Drag to turn it. Arrow keys step through the moves."><p class="loading">Setting up the board&hellip;</p></div>
+      <div class="topbar">
+        <a class="back" href="index.html#chapter-3">Back to the book</a>
+        <span class="here">Chapter III, The endgame</span>
+      </div>
+      <div class="dock">
+        <p class="status" id="status" aria-live="polite"></p>
+        <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+        <div class="transport" role="group" aria-label="Replay">
+          <button type="button" data-act="start" aria-label="Back to the start"><svg viewBox="0 0 20 20"><path d="M5 4v12M15 4 8 10l7 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <button type="button" data-act="back" aria-label="Previous move"><svg viewBox="0 0 20 20"><path d="M13 4 6 10l7 6z" fill="currentColor"/></svg></button>
+          <button type="button" class="play" data-act="play" aria-label="Play"><svg class="play-i" viewBox="0 0 20 20"><path d="M6 3.5 16 10 6 16.5z" fill="currentColor"/></svg><svg class="pause-i" viewBox="0 0 20 20"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z" fill="currentColor"/></svg></button>
+          <button type="button" data-act="next" aria-label="Next move"><svg viewBox="0 0 20 20"><path d="M7 4l7 6-7 6z" fill="currentColor"/></svg></button>
+          <button type="button" data-act="end" aria-label="Go to the last move"><svg viewBox="0 0 20 20"><path d="M15 4v12M5 4l7 6-7 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <button type="button" class="view" data-act="view">Reset view</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sheet">
+      <h1>The endgame board</h1>
+      <p class="lede">Every game here is played against a perfect defender. Pick an ending, a starting position and an attacker, and see how fast each one mates.</p>
+
+      <h2>Ending</h2>
+      <div class="seg" id="endings" role="group" aria-label="Ending">
+        <button type="button" data-ending="KRK">King and rook<small>White attacks</small></button>
+        <button type="button" data-ending="KBNK">Bishop and knight<small>Black attacks</small></button>
+      </div>
+
+      <h2>Starting position</h2>
+      <div class="chips" id="positions" role="group" aria-label="Starting position"></div>
+      <p class="best" id="best"></p>
+
+      <h2>Attacker</h2>
+      <div class="rows" id="rows" role="group" aria-label="Attacker"></div>
+      <div class="scale"><span>0 moves</span><span>50 moves, the limit</span></div>
+
+      <h2>Moves</h2>
+      <ol class="moves" id="moves" aria-label="Moves of this game"></ol>
+
+      <h2>Across 50 random positions</h2>
+      <table class="sum" id="summary">
+        <thead><tr><th>Attacker</th><th>Games it mated</th><th>Extra moves</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">Each attacker played the same 50 random starting positions against the perfect defender. Extra moves are counted against perfect play, over the games it did mate.</p>
+
+      <details>
+        <summary>How these games were played</summary>
+        <p>Perfect play comes from solving every position of each ending, working backward from checkmate. That gives the exact number of moves to mate from any position, so the defender always picks the move that holds out longest.</p>
+        <p>Stockfish is Stockfish 10, the JavaScript build, searching to a fixed depth: 12 moves, or just 1. With a depth of 1 it judges each move by its hand-tuned evaluation alone, which is how the players in my project choose moves.</p>
+        <p>A game ends without mate if the same position comes up three times, the attacker loses a piece, it stalemates, or 50 moves pass. Near the 50-move limit, Stockfish stops guarding its pieces once it sees mate is no longer possible; those games count as 50 moves without mate.</p>
+      </details>
+    </aside>
+
+  </div>
+
+  <script src="chess-compare.js"></script>
+  <script src="chess-board.js"></script>
+  <script src="chess-page.js"></script>
+</body>
+</html>
