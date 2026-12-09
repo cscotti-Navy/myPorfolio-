@@ -351,7 +351,7 @@
     <section class="pg" data-id="board" data-label="Chapter VII, Against Stockfish">
       <div class="rh">Chapter VII</div>
       <h2>Against Stockfish</h2>
-      <p class="j">To see how hard these endings are, I set four attackers against the same perfect defender from 50 random positions each: perfect play, the chess engine Stockfish searching 12 moves deep, Stockfish looking just one move ahead, and random moves.</p>
+      <p class="j">My evolved players choose moves by looking two moves ahead and assuming the defender makes its best reply. With only one move of lookahead they just shuffled their pieces around, which is the same thing that happened to Stockfish at one move. With two, the attackers learned to mate in the king and rook ending.</p>
       <table class="results">
         <thead><tr><th></th><th>King and rook</th><th>Bishop and knight</th></tr></thead>
         <tbody>
@@ -392,7 +392,7 @@
     <section class="pg" data-label="Chapter VII, The endgame">
       <div class="rh">Chapter VII</div>
       <h2>Where it stands</h2>
-      <p class="j">This chapter is still being written. The chess rules come from the python-chess library, so my code can focus on the evolution. The starter program sets up random positions for either ending and plays games between two players. The evolutionary parts are what I'm building now.</p>
+      <p class="j">In the king and rook ending, the best attacker mates all 20 test positions against the fixed test defender from generation 5 on. Against a perfect defender it mates all 50 random positions, about 9 moves slower than perfect play. In the bishop and knight ending, the best attacker peaked at mating 35% of the test positions, and only 2 of 50 against the perfect defender. It did learn to drive the king toward the corner the bishop can reach, but the defenders mostly won the arms race.</p>
       <ul class="files">
         <li><code>coevolve_endgame.py</code> is the coevolution program. Set <code>ENDGAME</code> at the top to <code>"KRK"</code> or <code>"KBNK"</code>.</li>
       </ul>
