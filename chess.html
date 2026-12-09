@@ -126,8 +126,8 @@
     <section class="stage" aria-label="Chess board">
       <div class="board" id="board" tabindex="0" aria-label="3D chess board. Drag to turn it. Arrow keys step through the moves."><p class="loading">Setting up the board&hellip;</p></div>
       <div class="topbar">
-        <a class="back" href="index.html#chapter-3">Back to the book</a>
-        <span class="here">Chapter III, The endgame</span>
+        <a class="back" href="index.html#endgame">Back to the book</a>
+        <span class="here">Chapter VII, The endgame</span>
       </div>
       <div class="dock">
         <p class="status" id="status" aria-live="polite"></p>
@@ -174,7 +174,8 @@
       <details>
         <summary>How these games were played</summary>
         <p>Perfect play comes from solving every position of each ending, working backward from checkmate. That gives the exact number of moves to mate from any position, so the defender always picks the move that holds out longest.</p>
-        <p>Stockfish is Stockfish 10, the JavaScript build, searching to a fixed depth: 12 moves, or just 1. With a depth of 1 it judges each move by its hand-tuned evaluation alone, which is how the players in my project choose moves.</p>
+        <p>Stockfish is Stockfish 10, the JavaScript build, searching to a fixed depth: 12 moves, or just 1. With a depth of 1 it judges each move by its hand-tuned evaluation alone.</p>
+        <p>My evolved player is the champion attacker from my coevolution program. It scores positions with five evolved weights and looks two moves ahead.</p>
         <p>A game ends without mate if the same position comes up three times, the attacker loses a piece, it stalemates, or 50 moves pass. Near the 50-move limit, Stockfish stops guarding its pieces once it sees mate is no longer possible; those games count as 50 moves without mate.</p>
       </details>
     </aside>
