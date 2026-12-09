@@ -1,5 +1,5 @@
-#README
-This is a portfolio of most of my coding projects from my class DCS 340: Evolutionary Computing. The live site is at cscotti-navy.github.io/myPorfolio-/.
+# README
+This is a portfolio of most of my coding projects from my class DCS 340: Evolutionary Computing. The live site is at https://cscotti-navy.github.io/myPorfolio-/.
 
 Evolutionary Computing - Is a method that uses a population of guesses and improves them over many generations. Each guess gets a fitness score, and selection keeps the higher-scoring ones. Crossover mixes two parents to make a new guess, and mutation makes small random changes to it.
 
