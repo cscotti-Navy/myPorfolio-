@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chris Scotti | Collected Projects</title>
-  <meta name="description" content="The collected projects of Chris Scotti, Bates College, bound as a book you can page through: each project is a chapter paired with the history of its idea.">
+  <meta name="description" content="My coding projects from Bates College, put together as a book you can page through. Each chapter is one project I built.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -108,9 +108,9 @@
 
     <section class="pg" data-id="preface" data-label="Preface">
       <h2 class="toc-title">Preface</h2>
-      <p class="drop j">Every method I write code for was invented by someone, for some reason, at some point in time. Each chapter of this book is one project I built, and the code for every one of them is on GitHub.</p>
-      <p class="j">I'm a double major in History and Digital and Computational Studies at Bates College, Class of 2027. I'm interested in where computational methods came from as much as how they work, and I try to write each tool myself before reaching for a library.</p>
-      <p class="j">The chapters move from classic optimization to evolution, puzzles and games, but each one stands on its own. Start wherever you like.</p>
+      <p class="drop j">I believe that we have to start at the beginning and build ourselves up in order to understand the code. Every method in this book was invented by someone, for some reason, at some point in time, and knowing that story makes the code make a lot more sense to me. Each chapter is one project I built, and the code for all of them is on GitHub.</p>
+      <p class="j">I'm a double major in History and Digital and Computational Studies at Bates College, Class of 2027. I care about where computational methods came from just as much as how they work. I also try to write each tool myself from scratch before I reach for a library, because building something up is the best way for me to understand it.</p>
+      <p class="j">The chapters go from classic optimization to evolution, puzzles and games, but you don't have to read them in order. Each one stands on its own, so start wherever you like.</p>
       <p class="sign">C. S.</p>
       <p class="folio">iv</p>
     </section>
@@ -122,24 +122,24 @@
         <h1>Finding the highest or lowest point of a function</h1>
         <p class="course">DCS 340, Classical Optimization. Fall 2026.</p>
       </div>
-      <p class="drop j">In DCS 340 we studied classical optimization: methods for finding where a function reaches its peak or its lowest point. I wrote two of them from scratch and graphed how each one closes in on its answer.</p>
+      <p class="drop j">In DCS 340 we studied classical optimization, which is all about finding where a function hits its highest or lowest point. I wrote two of these methods from scratch and graphed how each one closes in on the answer.</p>
       <p class="folio">1</p>
     </section>
     <section class="pg" data-label="Chapter I, Optimization">
       <div class="rh">Finding the highest or lowest point</div>
       <figure>
         <img src="gd_2_two_variables_contour.png" alt="Contour map of a bowl-shaped surface with a red path of gradient descent steps running from the lower left to a star marking the minimum.">
-        <figcaption><b>Fig. 1.1</b>Gradient descent finding the bottom of a surface, seen from above. Written from scratch in Python.</figcaption>
+        <figcaption><b>Fig. 1.1</b>Gradient descent finding the bottom of a surface, seen from above. I wrote it from scratch in Python.</figcaption>
       </figure>
       <h2>Bisection</h2>
-      <p class="j">Bisection finds the top of a hill by trapping it. The slope is positive on one side of the peak and negative on the other, so the peak has to sit in between. Each step checks the middle of the window and throws away the half that can't contain it.</p>
+      <p class="j">Bisection finds the top of a hill by trapping it. The slope is positive on one side of the peak and negative on the other, so the peak has to be somewhere in between. Each step checks the middle of the window and throws out the half that can't have the peak in it.</p>
       <p class="folio">2</p>
     </section>
     <section class="pg" data-label="Chapter I, Optimization">
       <div class="rh">Chapter I</div>
       <figure style="--fh: 40cqh">
         <img src="bisection_1_hill.png" alt="A parabola with red dots marking each bisection guess, numbered 1 to 4, clustering around the peak at x equals 2.">
-        <figcaption><b>Fig. 1.2</b>Each guess lands closer to the peak at x = 2. Starting from the window [0, 3], it took 18 steps to reach x = 2.00000.</figcaption>
+        <figcaption><b>Fig. 1.2</b>Each guess lands closer to the peak at x = 2. Starting from the window [0, 3], it took 18 steps to get to x = 2.00000.</figcaption>
       </figure>
       <p class="folio">3</p>
     </section>
@@ -147,41 +147,41 @@
       <div class="rh">Finding the highest or lowest point</div>
       <figure style="--fh: 46cqh">
         <img src="bisection_2_window.png" alt="Horizontal black bars, one per step, each half as long as the one above, collapsing onto a dashed line at x equals 2.">
-        <figcaption><b>Fig. 1.3</b>The search window is cut in half at every step. This is why bisection is slow but cannot fail, as long as the slope changes sign inside the window.</figcaption>
+        <figcaption><b>Fig. 1.3</b>The search window gets cut in half every step. That's why bisection is slow but can't fail, as long as the slope changes sign inside the window.</figcaption>
       </figure>
       <p class="folio">4</p>
     </section>
     <section class="pg" data-label="Chapter I, Optimization">
       <div class="rh">Chapter I</div>
       <h2>Gradient descent</h2>
-      <p class="j">Gradient descent doesn't trap anything. It stands somewhere, checks which way the ground slopes, and takes a small step downhill. Figure 1.1 shows a two-variable run from above. Overleaf is the same idea with one, two and three variables.</p>
+      <p class="j">Gradient descent doesn't trap anything. It just stands somewhere, checks which way the ground slopes, and takes a small step downhill. Figure 1.1 shows a two-variable run from above, and the next pages show the same idea with one, two and three variables.</p>
       <p class="folio">5</p>
     </section>
     <section class="pg" data-label="Chapter I, Optimization">
       <div class="rh">Finding the highest or lowest point</div>
       <figure style="--fh: 28cqh">
         <img src="gd_1_one_variable.png" alt="A parabola with red dots climbing from a green start point toward the peak, the dots getting closer together near the top.">
-        <figcaption><b>Fig. 1.4</b>One variable. The steps shrink near the peak because the slope flattens, so the method slows itself down.</figcaption>
+        <figcaption><b>Fig. 1.4</b>One variable. The steps get smaller near the peak because the slope flattens out, so the method slows itself down.</figcaption>
       </figure>
       <figure style="--fh: 30cqh">
         <img src="gd_3_two_variables_surface.png" alt="A three-dimensional bowl-shaped surface with a red path of dots running along its bottom.">
-        <figcaption><b>Fig. 1.5</b>Two variables on the surface. With a step size of 0.1 it took 150 steps to reach the bottom at (4.67, 5.33).</figcaption>
+        <figcaption><b>Fig. 1.5</b>Two variables, shown on the surface. With a step size of 0.1 it took 150 steps to reach the bottom at (4.67, 5.33).</figcaption>
       </figure>
       <p class="folio">6</p>
     </section>
     <section class="pg" data-label="Chapter I, Optimization">
       <div class="rh">Chapter I</div>
-      <p class="j">My third version works in three variables, where there is no surface to draw. Instead, Figure 1.6 follows each variable on its own as the steps go by.</p>
+      <p class="j">My third version works in three variables, where there's no surface to draw. So instead, Figure 1.6 follows each variable on its own as the steps go by.</p>
       <figure style="--fh: 44cqh">
         <img src="gd_4_three_variables.png" alt="Three curves, x, y and z, each starting at zero and leveling off at dashed lines at 1, negative 2 and 1.">
-        <figcaption><b>Fig. 1.6</b>Each variable plotted against the step number. All three settle on the true minimum, (1, &minus;2, 1), in 69 steps. The z curve gets there first because its slope, 4z&sup3; &minus; 4, is steep away from the answer.</figcaption>
+        <figcaption><b>Fig. 1.6</b>Each variable plotted against the step number. All three settle on the true minimum, (1, &minus;2, 1), in 69 steps. The z curve gets there first because its slope, 4z&sup3; &minus; 4, is steep when it's far from the answer.</figcaption>
       </figure>
       <p class="folio">7</p>
     </section>
     <section class="pg" data-label="Chapter I, Optimization">
       <div class="rh">Finding the highest or lowest point</div>
       <h2>The code</h2>
-      <p>Every file runs on its own, with no other files needed. Each one uses only NumPy and Matplotlib.</p>
+      <p>Every file runs on its own, so you don't need any other files. Each one only uses NumPy and Matplotlib.</p>
       <ul class="files">
         <li><code>2bisection.py</code> runs bisection.</li>
         <li><code>2gradient_descent.py</code> runs gradient descent with two variables.</li>
@@ -198,16 +198,16 @@
         <h1>Four ways to find the peak</h1>
         <p class="course">DCS 340, Classical Optimization. Fall 2026.</p>
       </div>
-      <p class="drop j">In class we found the top of a pumpkin shot from a cannon. My version takes the challenge at the end of that notebook: a farther, higher flight, f(x) = 10 &minus; (x &minus; 5)&sup2;, solved with the same four methods: guess and check, gradient ascent, bisection and Newton&rsquo;s method.</p>
+      <p class="drop j">In class we found the top of a pumpkin shot out of a cannon. For my version I took on the challenge at the end of that notebook, which is a farther, higher flight, f(x) = 10 &minus; (x &minus; 5)&sup2;. I solved it with the same four methods: guess and check, gradient ascent, bisection and Newton&rsquo;s method.</p>
       <p class="folio">9</p>
     </section>
     <section class="pg" data-label="Chapter II, The pumpkin">
       <div class="rh">Four ways to find the peak</div>
       <figure style="--fh: 34cqh">
         <img src="learning_rates.png" alt="Three gradient ascent paths from x = 0.5: rate 0.05 creeps upward, 0.2 settles on 5, and 1.05 swings wider and wider.">
-        <figcaption><b>Fig. 2.1</b>Gradient ascent with three learning rates. Too small is slow, and too big overshoots further every step.</figcaption>
+        <figcaption><b>Fig. 2.1</b>Gradient ascent with three learning rates. Too small and it's slow, too big and it overshoots more every step.</figcaption>
       </figure>
-      <p class="j">All four methods find the peak at x = 5. Newton gets there in a single step, because my function is a perfect parabola, the exact shape Newton&rsquo;s method assumes.</p>
+      <p class="j">All four methods find the peak at x = 5. Newton gets there in just one step, because my function is a perfect parabola, which is exactly the shape Newton&rsquo;s method assumes.</p>
       <p class="open-board"><a class="board-link" href="https://colab.research.google.com/github/cscotti-Navy/myPorfolio-/blob/main/Pumpkin_Optimization.ipynb">Open in Colab</a></p>
       <p class="folio">10</p>
     </section>
@@ -218,16 +218,16 @@
         <h1>A population climbs a hill</h1>
         <p class="course">DCS 340, Evolutionary Computation. Fall 2026.</p>
       </div>
-      <p class="drop j">An evolutionary algorithm finds the peak of f(x) = 50 &minus; x&sup2; without any calculus. It starts with 100 random guesses, keeps the better ones as parents, blends them together and mutates the children.</p>
+      <p class="drop j">An evolutionary algorithm can find the peak of f(x) = 50 &minus; x&sup2; without any calculus. It starts with 100 random guesses, keeps the better ones as parents, blends them together and then mutates the children.</p>
       <p class="folio">11</p>
     </section>
     <section class="pg" data-label="Chapter III, A simple evolutionary algorithm">
       <div class="rh">A population climbs a hill</div>
       <figure style="--fh: 24cqh">
         <img src="ea_before_after.png" alt="Two plots of the parabola. At generation 0 red dots are spread along the whole curve; at generation 50 green dots sit together at the top.">
-        <figcaption><b>Fig. 3.1</b>The population at generation 0, spread across the curve, and at generation 50, gathered at the peak.</figcaption>
+        <figcaption><b>Fig. 3.1</b>The population at generation 0, spread out across the curve, and at generation 50, all gathered at the peak.</figcaption>
       </figure>
-      <p class="j">I also tried three mutation sizes. Small mutations let the population settle right on the peak; big ones keep knocking children off it, so the average fitness stays lower.</p>
+      <p class="j">I also tried three different mutation sizes. Small mutations let the population settle right on the peak, but big ones keep knocking the children off of it, so the average fitness stays lower.</p>
       <p class="open-board"><a class="board-link" href="https://colab.research.google.com/github/cscotti-Navy/myPorfolio-/blob/main/Simple_Evolutionary_Algorithm.ipynb">Open in Colab</a></p>
       <p class="folio">12</p>
     </section>
@@ -238,16 +238,16 @@
         <h1>Eight queens</h1>
         <p class="course">DCS 340, Evolutionary Computation. Fall 2026.</p>
       </div>
-      <p class="drop j">Place eight queens so that none can attack another. Following the Module 2 slides, I tried shuffling boards at random until one works, and a genetic algorithm that breeds new boards from good ones, then counted how many boards each had to check.</p>
+      <p class="drop j">The goal is to place eight queens so that none of them can attack each other. Following the Module 2 slides, I tried two ways: shuffling boards at random until one works, and a genetic algorithm that breeds new boards from good ones. Then I counted how many boards each one had to check.</p>
       <p class="folio">13</p>
     </section>
     <section class="pg" data-label="Chapter IV, Eight queens">
       <div class="rh">Eight queens</div>
       <figure style="--fh: 34cqh">
         <img src="queens_solution.png" alt="A chessboard with eight dark red queens, one in each row and column, none sharing a diagonal.">
-        <figcaption><b>Fig. 4.1</b>One of the 92 solutions, found by random search after 498 tries.</figcaption>
+        <figcaption><b>Fig. 4.1</b>One of the 92 solutions, which random search found after 498 tries.</figcaption>
       </figure>
-      <p class="j">Writing a board as a shuffle of 1 to 8, one queen per column, does most of the work: no two queens can share a row or column. Over 20 runs, random search needed a median of 368 boards and the GA 344.</p>
+      <p class="j">Writing a board as a shuffle of 1 to 8, with one queen per column, does most of the work for you, since no two queens can share a row or column. Over 20 runs, random search needed a median of 368 boards and the GA needed 344.</p>
       <p class="open-board"><a class="board-link" href="https://colab.research.google.com/github/cscotti-Navy/myPorfolio-/blob/main/Eight_Queens_GA.ipynb">Open in Colab</a></p>
       <p class="folio">14</p>
     </section>
@@ -258,52 +258,52 @@
         <h1>Dynamic landscapes</h1>
         <p class="course">DCS 340, Evolutionary Computation. Fall 2026.</p>
       </div>
-      <p class="drop j">Most optimization assumes the target holds still. In the real world it rarely does. I wanted to see how evolutionary algorithms behave when the peak they are climbing toward starts to move, so I built a set of experiments where the landscape can drift, jump or flip back and forth.</p>
+      <p class="drop j">Most optimization assumes the target holds still, but in the real world it rarely does. I wanted to see how evolutionary algorithms behave when the peak they're climbing toward starts to move. So I built a set of experiments where the landscape can drift, jump or flip back and forth.</p>
       <p class="folio">15</p>
     </section>
     <section class="pg" data-label="Chapter V, Dynamic landscapes">
       <div class="rh">Dynamic landscapes</div>
       <figure style="--fh: 30cqh">
         <img src="dl_1_shifting_landscape.png" alt="Three curves showing the same hill at three moments in time. The peak starts at zero and slides to the right while getting lower.">
-        <figcaption><b>Fig. 5.1</b>The same hill at three moments. The peak slides to the right, so an answer that was best at time 1 is no longer best at time 3.</figcaption>
+        <figcaption><b>Fig. 5.1</b>The same hill at three moments. The peak slides to the right, so the answer that was best at time 1 isn't the best anymore at time 3.</figcaption>
       </figure>
       <h2>Two ways to evolve an answer</h2>
-      <p class="j">Both algorithms keep a population of guesses and improve it over generations. A genetic algorithm (GA) keeps the best guesses and makes mutated copies of them. An evolution strategy (ES) also mutates its guesses, but each one carries its own step size that can grow or shrink, so the search can widen when it needs to.</p>
+      <p class="j">Both algorithms keep a population of guesses and improve it over generations. A genetic algorithm (GA) keeps the best guesses and makes mutated copies of them. An evolution strategy (ES) also mutates its guesses, but each one carries its own step size that can grow or shrink, so the search can widen out when it needs to.</p>
       <p class="folio">16</p>
     </section>
     <section class="pg" data-label="Chapter V, Dynamic landscapes">
       <div class="rh">Chapter V</div>
       <figure>
         <img src="dl_2_static_vs_dynamic.png" alt="Two line charts. On the left, a static landscape, the GA climbs to nearly perfect fitness while the ES levels off slightly lower. On the right, a slowly moving landscape, both lines finish at the same level.">
-        <figcaption><b>Fig. 5.2</b>Averaged over 300 trials. When the landscape holds still (left) the GA closes in more precisely. When the peak creeps along slowly (right) the advantage disappears.</figcaption>
+        <figcaption><b>Fig. 5.2</b>Averaged over 300 trials. When the landscape holds still (left), the GA closes in more precisely. When the peak creeps along slowly (right), that advantage goes away.</figcaption>
       </figure>
       <p class="folio">17</p>
     </section>
     <section class="pg" data-label="Chapter V, Dynamic landscapes">
       <div class="rh">Dynamic landscapes</div>
       <h2>When the ground shifts</h2>
-      <p class="j">The next experiment holds the landscape still for 15 generations so both algorithms can settle, then starts the peak moving at three different speeds.</p>
+      <p class="j">The next experiment holds the landscape still for 15 generations so both algorithms can settle in, and then it starts the peak moving at three different speeds.</p>
       <figure>
         <img src="dl_3_drift_rates.png" alt="Three line charts for slow, medium and fast drift. In each, the GA leads before generation 15, then drops below the ES once the peak starts moving. The faster the drift, the further the GA falls.">
-        <figcaption><b>Fig. 5.3</b>Green is still, red is moving. The GA wins while nothing changes, but once the peak drifts, the ES tracks it better, and the gap grows with the speed of the drift.</figcaption>
+        <figcaption><b>Fig. 5.3</b>Green is still and red is moving. The GA wins while nothing changes, but once the peak drifts the ES tracks it better, and the gap gets bigger the faster it drifts.</figcaption>
       </figure>
       <p class="folio">18</p>
     </section>
     <section class="pg" data-label="Chapter V, Dynamic landscapes">
       <div class="rh">Chapter V</div>
-      <p class="j">The reason shows up when the peak jumps all at once. By the time the change hits, the GA's population has collapsed onto one spot, so it has no variety left to explore with. The ES still carries larger step sizes and recovers faster.</p>
+      <p class="j">You can see why when the peak jumps all at once. By the time the change hits, the GA's population has collapsed onto one spot, so it has no variety left to explore with. The ES still carries bigger step sizes, so it recovers faster.</p>
       <figure>
         <img src="dl_4_abrupt_jump.png" alt="Left chart: both algorithms' fitness crashes at generation 15 when the peak jumps, and the ES recovers a few generations sooner. Right chart: the GA's population spread drops early and stays low, while the ES step size stays higher.">
-        <figcaption><b>Fig. 5.4</b>An abrupt jump at generation 15. Left: fitness crashes for both, and the ES recovers first. Right: the GA's diversity shrinks early and stays low, which is why it struggles to respond.</figcaption>
+        <figcaption><b>Fig. 5.4</b>An abrupt jump at generation 15. Left: fitness crashes for both, and the ES recovers first. Right: the GA's diversity shrinks early and stays low, which is why it has a hard time responding.</figcaption>
       </figure>
       <p class="folio">19</p>
     </section>
     <section class="pg" data-label="Chapter V, Dynamic landscapes">
       <div class="rh">Dynamic landscapes</div>
       <h2>The class activity</h2>
-      <p class="j">I turned the experiments into an in-class activity based on Section 7.2 of Kenneth De Jong's <em>Evolutionary Computation: A Unified Approach</em> (2006). Pairs pick a landscape type (static, drift, abrupt or oscillating), predict what will happen, and run it. Then they try to fix the GA with the diversity tools De Jong describes: keeping more parents, adding random immigrants, or raising the mutation rate right after a change.</p>
+      <p class="j">I turned these experiments into an in-class activity based on Section 7.2 of Kenneth De Jong's <em>Evolutionary Computation: A Unified Approach</em> (2006). Pairs pick a landscape type (static, drift, abrupt or oscillating), predict what they think will happen, and then run it. After that they try to fix the GA using the diversity tools De Jong describes: keeping more parents, adding random immigrants, or raising the mutation rate right after a change.</p>
       <h2>The code</h2>
-      <p>Both notebooks use only NumPy and Matplotlib and run in Google Colab.</p>
+      <p>Both notebooks only use NumPy and Matplotlib and run in Google Colab.</p>
       <ul class="files">
         <li><code>Dynamic_Landscapes.ipynb</code> runs the comparisons and makes the graphs in this chapter.</li>
         <li><code>Dynamic_Landscapes_Class_Activity.ipynb</code> is the in-class activity, with sliders for each setting.</li>
@@ -318,16 +318,16 @@
         <h1>The Game of Life</h1>
         <p class="course">An exploration. Fall 2026.</p>
       </div>
-      <p class="drop j">Every cell on the grid is alive or dead. A live cell with two or three live neighbors survives; a dead cell with exactly three comes to life; everything else dies. From those three rules come shapes that stay still, blink, travel and grow.</p>
+      <p class="drop j">Every cell on the grid is either alive or dead. A live cell with two or three live neighbors survives, a dead cell with exactly three comes to life, and everything else dies. Just from those three rules you get shapes that stay still, blink, travel and grow.</p>
       <p class="folio">21</p>
     </section>
     <section class="pg" data-label="Chapter VI, The Game of Life">
       <div class="rh">The Game of Life</div>
       <figure style="--fh: 34cqh">
         <img src="life_glider_gun.gif" alt="An animation of the glider gun: a cluster of cells on the left pulses back and forth and fires small five-cell gliders that travel down and to the right." data-nozoom>
-        <figcaption><b>Fig. 6.1</b>The glider gun fires a new glider every 30 generations.</figcaption>
+        <figcaption><b>Fig. 6.1</b>The glider gun shoots out a new glider every 30 generations.</figcaption>
       </figure>
-      <p class="j">Because it keeps firing gliders, the glider gun never stops growing. The notebook codes the rules and animates a block, a blinker, a glider and the gun.</p>
+      <p class="j">Since it keeps firing gliders, the glider gun never stops growing. In the notebook I coded the rules and animated a block, a blinker, a glider and the gun.</p>
       <p class="open-board"><a class="board-link" href="https://colab.research.google.com/github/cscotti-Navy/myPorfolio-/blob/main/Game_of_Life.ipynb">Open in Colab</a></p>
       <p class="folio">22</p>
     </section>
@@ -336,22 +336,22 @@
       <div class="opening">
         <div class="numeral">VII</div>
         <h1>The endgame</h1>
-        <p class="course">DCS 340, Evolutionary Computation. Fall 2026. </p>
+        <p class="course">DCS 340, Evolutionary Computation. Fall 2026.</p>
       </div>
-      <p class="drop j">A king and a rook can always checkmate a lone king, but only by working together: the rook cuts the board in two and the king walks up to help. Neither piece can do it alone. My question is whether evolution can discover that teamwork with no chess knowledge built in.</p>
+      <p class="drop j">I enjoy the game of chess and thought this would be a good combination of my interests. A king and a rook can always checkmate a lone king, but only by working together: the rook cuts the board in two and the king walks up to help. Neither piece can do it alone. My question is whether evolution can figure out that teamwork with no chess knowledge built in.</p>
       <p class="folio">23</p>
     </section>
     <section class="pg" data-label="Chapter VII, The endgame">
       <div class="rh">The endgame</div>
       <h2>Why an endgame</h2>
-      <p class="j">Full chess is far too big to evolve on a laptop. An ending with three or four pieces is small enough to experiment with, and it has something most problems don't: a perfect answer key. Working backward from every possible checkmate gives the exact number of moves the fastest mate takes from any position, so I can measure how close evolved players come to perfect play.</p>
-      <p class="j">I use two endings. King and rook against king is the easy one. King, bishop and knight against king is famously hard, even for strong players, and in my version Black is the side trying to mate.</p>
+      <p class="j">Full chess is way too big to evolve on a laptop. An ending with three or four pieces is small enough to experiment with, and it has something most problems don't: a perfect answer key. By working backward from every possible checkmate, I can get the exact number of moves the fastest mate takes from any position. That lets me measure how close my evolved players come to perfect play.</p>
+      <p class="j">I used two endings. King and rook against king is the easy one. King, bishop and knight against king is famously hard, even for strong players, and in my version Black is the side trying to mate.</p>
       <p class="folio">24</p>
     </section>
     <section class="pg" data-id="board" data-label="Chapter VII, Against Stockfish">
       <div class="rh">Chapter VII</div>
       <h2>Against Stockfish</h2>
-      <p class="j">My evolved players choose moves by looking two moves ahead and assuming the defender makes its best reply. With only one move of lookahead they just shuffled their pieces around, which is the same thing that happened to Stockfish at one move. With two, the attackers learned to mate in the king and rook ending.</p>
+      <p class="j">My evolved players pick their moves by looking two moves ahead and assuming the defender makes its best reply. With only one move of lookahead they just shuffled their pieces around, which is the same thing that happened to Stockfish at one move. With two, the attackers learned to mate in the king and rook ending.</p>
       <table class="results">
         <thead><tr><th></th><th>King and rook</th><th>Bishop and knight</th></tr></thead>
         <tbody>
@@ -362,14 +362,14 @@
         </tbody>
       </table>
       <p class="tnote">Games mated within 50 moves, and the average extra moves needed compared with perfect play.</p>
-      <p class="j">Looking one move ahead is how my evolved players choose moves, and even Stockfish's hand-tuned evaluation never mates the rook ending that way: it shuffles until the position repeats. That is the bar evolution has to clear.</p>
+      <p class="j">Even Stockfish's hand-tuned evaluation never mates the rook ending when it only looks one move ahead. It just shuffles until the position repeats. My evolved attacker looks two moves ahead and mates all 50 positions against a perfect defender, about 9 moves slower than perfect play.</p>
       <p class="folio">25</p>
     </section>
     <section class="pg" data-label="Chapter VII, The endgame board">
       <div class="rh">The endgame</div>
       <figure class="plate">
         <a href="chess.html"><img src="endgame-board.jpg" alt="A 3D chess board seen from Black's side: Black's king, bishop and knight close in on White's lone king." data-nozoom></a>
-        <figcaption><b>Fig. 7.1</b>The endgame board: every game from this chapter in 3D, from perfect play to Stockfish to random moves, in both endings.</figcaption>
+        <figcaption><b>Fig. 7.1</b>The endgame board shows every game from this chapter in 3D, from perfect play to Stockfish to random moves, in both endings.</figcaption>
       </figure>
       <p class="open-board"><a class="board-link" href="chess.html">Open the endgame board</a></p>
       <p class="folio">26</p>
@@ -377,33 +377,33 @@
     <section class="pg" data-label="Chapter VII, The endgame">
       <div class="rh">Chapter VII</div>
       <h2>How the players evolve</h2>
-      <p class="j">There are two populations, attackers and defenders, and they evolve against each other. Each player is just a few numbers: weights on features of the position, such as how far the defending king is from the center, how far apart the kings are, and how many squares the defending king can still reach. To choose a move, a player tries every legal move, scores the position it leads to, and plays the best one.</p>
-      <p class="j">Attackers earn fitness by mating quickly; defenders earn it by surviving. Because each side is scored against the current version of the other, what counts as a good player keeps changing. It is the same moving target as in Chapter V, except that here the landscape moves because the opponents learn.</p>
+      <p class="j">There are two populations, attackers and defenders, and they evolve against each other. Each player is really just a few numbers: weights on features of the position, like how far the defending king is from the center, how far apart the kings are, and how many squares the defending king can still reach. To choose a move, an attacker looks two moves ahead, assumes the defender makes its best reply, and plays the move that scores best.</p>
+      <p class="j">Attackers earn fitness by mating quickly and defenders earn it by surviving. Since each side is scored against the current version of the other, what counts as a good player keeps changing. It's the same moving target from Chapter V, except here the landscape moves because the opponents are learning.</p>
       <p class="folio">27</p>
     </section>
     <section class="pg" data-label="Chapter VII, The endgame">
       <div class="rh">The endgame</div>
       <h2>Measuring against perfect play</h2>
-      <p class="j">The answer key turns results into numbers. For each evolved attacker I can report how often it mates, and how many extra moves it needs compared with perfect play from the same positions. A random attacker is the floor: on the endgame board, it loses its rook within four moves.</p>
+      <p class="j">The answer key lets me turn results into numbers. For each evolved attacker I can report how often it mates, and how many extra moves it needs compared with perfect play from the same positions. A random attacker is the floor: on the endgame board, it loses its rook within four moves.</p>
       <h2>Bishop and knight</h2>
-      <p class="j">This ending is the real test. The lone king can only be mated in a corner the bishop can reach, so a simple rule like &ldquo;push the king to the edge&rdquo; leads to the wrong corner. Perfect play can take up to 33 moves. On the endgame board, Black drives White's king from the middle of the board to a8, the corner that matches its light-squared bishop, and mates in 30.</p>
+      <p class="j">This ending is the real test. The lone king can only be mated in a corner the bishop can reach, so a simple rule like &ldquo;push the king to the edge&rdquo; can lead it to the wrong corner. Perfect play can take up to 33 moves. On the endgame board, Black pushes White's king from the middle of the board all the way to a8, the corner that matches its light-squared bishop, and mates in 30.</p>
       <p class="folio">28</p>
     </section>
     <section class="pg" data-label="Chapter VII, The endgame">
       <div class="rh">Chapter VII</div>
       <h2>Where it stands</h2>
-      <p class="j">In the king and rook ending, the best attacker mates all 20 test positions against the fixed test defender from generation 5 on. Against a perfect defender it mates all 50 random positions, about 9 moves slower than perfect play. In the bishop and knight ending, the best attacker peaked at mating 35% of the test positions, and only 2 of 50 against the perfect defender. It did learn to drive the king toward the corner the bishop can reach, but the defenders mostly won the arms race.</p>
+      <p class="j">In the king and rook ending, from generation 5 on, the best attacker mates all 20 test positions against the fixed test defender. Against a perfect defender it mates all 50 random positions, about 9 moves slower than perfect play. The bishop and knight ending was a lot harder. The best attacker peaked at mating 35% of the test positions, and only 2 of 50 against the perfect defender. It did learn to drive the king toward the corner the bishop can reach, but the defenders mostly won the arms race.</p>
       <ul class="files">
-        <li><code>coevolve_endgame.py</code> is the coevolution program. Set <code>ENDGAME</code> at the top to <code>"KRK"</code> or <code>"KBNK"</code>.</li>
+        <li><code>coevolve_endgame.py</code> is the coevolution program. Run <code>python coevolve_endgame.py</code> for king and rook, or <code>python coevolve_endgame.py KBNK</code> for bishop and knight. You can also set <code>ENDGAME</code> at the top of the file.</li>
       </ul>
-      <p class="j">The perfect games on the endgame board come from solving every position of each ending, working backward from checkmate.</p>
+      <p class="j">The perfect games on the endgame board come from solving every position of each ending by working backward from checkmate. Those scripts are in the <code>endgame_analysis/</code> folder.</p>
       <p class="folio">29</p>
     </section>
 
     <section class="pg" data-id="about" data-label="About this book">
       <h2 class="toc-title">About this book</h2>
-      <p class="j">The text is set in EB Garamond. The book is plain HTML, CSS and JavaScript, hosted on GitHub Pages. The endgame board for Chapter III is drawn with three.js.</p>
-      <p class="j">The code for every chapter, including the notebooks and Python files behind each figure, is in the <a href="https://github.com/cscotti-Navy/myPorfolio-">myPorfolio- repository on GitHub</a>.</p>
+      <p class="j">The text is set in EB Garamond. I built the book with plain HTML, CSS and JavaScript, and it's hosted on GitHub Pages. The endgame board for Chapter VII is drawn with three.js.</p>
+      <p class="j">The code for every chapter, including the notebooks and Python files behind each figure, is in my <a href="https://github.com/cscotti-Navy/myPorfolio-">myPorfolio- repository on GitHub</a>.</p>
       <p class="folio">30</p>
     </section>
 
